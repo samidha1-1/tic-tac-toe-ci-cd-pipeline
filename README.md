@@ -323,7 +323,7 @@ Add your actual project screenshots here:
 
 **4. Application Running**
 
-![Kubernetes Application](screenshots/kubernetes-ui.png)
+![Kubernetes Application](screenshots/application-ui.png)
 
 
 ### Challenges Faced and Troubleshooting
