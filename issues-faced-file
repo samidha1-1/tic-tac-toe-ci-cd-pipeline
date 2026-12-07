@@ -1,0 +1,165 @@
+# Kubernetes Troubleshooting: Frontend–Backend API Connectivity Issue
+
+## 1. Project Setup
+
+- Application: Tic-Tac-Toe
+- Frontend: HTML, CSS, JavaScript
+- Backend: Python Flask
+- Containerization: Docker
+- Orchestration: Kubernetes
+- Local Kubernetes cluster: Minikube
+- Driver: Docker
+- Ingress Controller: NGINX
+
+## 2. Problem Faced
+
+My Tic-Tac-Toe application was opening, but winner detection was not working.
+
+When a player completed a winning combination, the application did not display the winner.
+
+### Browser Console Error
+
+```text
+POST http://127.0.0.1:64864/move 404 (Not Found)
+
+API Error: SyntaxError:
+Unexpected token '<', "<html>" is not valid JSON
+```
+
+## 3. Root Cause
+
+The frontend was sending API requests to its own server instead of reaching the Flask backend.
+
+My JavaScript used:
+
+```javascript
+fetch("/move", {
+    method: "POST",
+    headers: {
+        "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+        board: board
+    })
+});
+```
+
+The request was going to the frontend server, which returned an HTML 404 page instead of the expected JSON response.
+
+Additionally, I was using Minikube with the Docker driver on Windows, and I couldn't directly access the Ingress IP through Windows.
+
+## 4. Troubleshooting Steps
+
+### Step 1: Checked Kubernetes Pods
+
+```bash
+kubectl get pods
+```
+
+Verified that frontend and backend pods were running.
+
+### Step 2: Checked Kubernetes Services
+
+```bash
+kubectl get svc
+```
+
+Verified frontend and backend services.
+
+### Step 3: Checked Service Endpoints
+
+```bash
+kubectl get endpoints tic-tac-toe-backend-service
+kubectl get endpoints tic-tac-toe-frontend-service
+```
+
+Confirmed that Kubernetes services were connected to their respective pods.
+
+### Step 4: Checked Ingress
+
+```bash
+kubectl get ingress
+kubectl get ingress tic-tac-toe-ingress -o yaml
+```
+
+Verified the routing configuration:
+
+- `/` → Frontend Service (port 80)
+- `/move` → Backend Service (port 5000)
+
+### Step 5: Used Port Forwarding
+
+Since Windows could not directly access the Minikube Ingress IP, I used:
+
+```bash
+kubectl port-forward -n ingress-nginx svc/ingress-nginx-controller 8080:80
+```
+
+This forwarded local port 8080 to the NGINX Ingress Controller on port 80.
+
+### Step 6: Corrected Hostname Access
+
+My Ingress rule was configured for:
+
+```text
+samidhawani.in
+```
+
+Therefore, I accessed the application using:
+
+```text
+http://samidhawani.in:8080/
+```
+
+I temporarily mapped the domain to `127.0.0.1` in the Windows hosts file for local testing.
+
+### Step 7: Tested Backend API
+
+Used PowerShell to send a POST request:
+
+```powershell
+$body = '{"board":["X","","","","X","","","","X"]}'
+
+Invoke-RestMethod `
+    -Uri "http://127.0.0.1:8080/move" `
+    -Method POST `
+    -Headers @{Host="samidhawani.in"} `
+    -ContentType "application/json" `
+    -Body $body
+```
+
+Expected response:
+
+```text
+winner
+------
+X
+```
+
+## 5. Final Solution
+
+Used `kubectl port-forward` to establish connectivity between my Windows machine and the Kubernetes NGINX Ingress Controller.
+
+Accessed the application using the correct hostname so that NGINX could match the Ingress rule and route requests to the correct services.
+
+## 6. What I Learned
+
+1. How to troubleshoot frontend–backend API connectivity.
+2. How Kubernetes Services connect to Pods.
+3. How NGINX Ingress performs path-based routing.
+4. How to use `kubectl port-forward`.
+5. How to troubleshoot HTTP 404 and 400 errors.
+6. How hostname-based routing works in Kubernetes Ingress.
+7. How to debug networking issues with Minikube Docker driver on Windows.
+
+**Important Commands to Remember:**
+
+| Command | Purpose |
+|---|---|
+| `kubectl get pods` | Check Pods |
+| `kubectl get svc` | Check Services |
+| `kubectl get endpoints` | Check Service endpoints |
+| `kubectl get ingress` | Check Ingress |
+| `kubectl logs POD` | Check application logs |
+| `kubectl describe svc NAME` | Inspect Service |
+| `kubectl port-forward` | Forward a local port to a Kubernetes resource |

@@ -65,7 +65,7 @@ async function checkWinner() {
 
     try {
 
-        const response = await fetch("/api/move", {
+        const response = await fetch("/move", {
 
             method: "POST",
 

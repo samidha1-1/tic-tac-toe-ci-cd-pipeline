@@ -1,41 +1,70 @@
+# # apiVersion: networking.k8s.io/v1
+# # kind: Ingress
+# # # metadata:
+# # #   name: tic-tac-toe-backend-ingress
+# # #   annotations:
+# # #     nginx.ingress.kubernetes.io/use-regex: "true"
+# # #     nginx.ingress.kubernetes.io/rewrite-target: /$2
+# # # spec:
+# # #   ingressClassName: nginx
+# # #   rules:
+# # #   - host: samidhawani.in
+# # #     http:
+# # #       paths:
+# # #       - path: /api(/|$)(.*)
+# # #         pathType: ImplementationSpecific
+# # #         backend:
+# # #           service:
+# # #             name: tic-tac-toe-backend-service
+# # #             port:
+# # #               number: 80
+
+# ---
+
+# apiVersion: networking.k8s.io/v1
+# kind: Ingress
+# metadata:
+#   name: tic-tac-toe-frontend-ingress
+# spec:
+#   ingressClassName: nginx
+#   rules:
+#   - host: samidhawani.in
+#     http:
+#       paths:
+#       - path: /
+#         pathType: Prefix
+#         backend:
+#           service:
+#             name: tic-tac-toe-frontend-service
+#             port:
+#               number: 80
+
+
+
+
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: tic-tac-toe-backend-ingress
-  annotations:
-    nginx.ingress.kubernetes.io/use-regex: "true"
-    nginx.ingress.kubernetes.io/rewrite-target: /$2
+  name: tic-tac-toe-ingress
 spec:
-  ingressClassName: nginx
   rules:
   - host: samidhawani.in
     http:
       paths:
-      - path: /api(/|$)(.*)
-        pathType: ImplementationSpecific
+      - path: /move
+        pathType: Prefix
         backend:
           service:
-            name: backend-service
+            name: tic-tac-toe-backend-service
             port:
-              number: 80
+              number: 5000
 
----
-
-apiVersion: networking.k8s.io/v1
-kind: Ingress
-metadata:
-  name: tic-tac-toe-frontend-ingress
-spec:
-  ingressClassName: nginx
-  rules:
-  - host: samidhawani.in
-    http:
-      paths:
       - path: /
         pathType: Prefix
         backend:
           service:
-            name: frontend-service
+            name: tic-tac-toe-frontend-service
             port:
               number: 80
+
 
