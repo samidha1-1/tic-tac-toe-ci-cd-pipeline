@@ -183,6 +183,174 @@ docker-compose up -d
 
 ---
 
+## ☸️ Kubernetes Deployment
+
+Along with Docker-based deployment, this project was also deployed locally on Kubernetes using Minikube with the Docker driver.
+
+The application was deployed using Kubernetes Deployments, Services, and Ingress to manage communication between the frontend and backend.
+
+### Kubernetes Components Used
+
+- **Minikube:** Local Kubernetes cluster.
+- **Docker Driver:** Runs Minikube using Docker.
+- **Deployments:** Manages frontend and backend pods.
+- **Services:** Provides network communication to the application components.
+- **ConfigMaps / Secrets:** Kubernetes configuration and sensitive configuration management.
+- **Ingress:** Routes incoming HTTP traffic to the frontend and backend services.
+
+### Kubernetes Architecture
+
+```text
+                 Browser
+                    |
+                    v
+             NGINX Ingress
+                    |
+          +---------+---------+
+          |                   |
+          v                   v
+    Frontend Service     Backend Service
+          |                   |
+          v                   v
+    Frontend Pods         Backend Pods
+    (HTML/CSS/JS)         (Flask API)
+                              |
+                              v
+                         /move API
+```
+
+### Kubernetes Deployment Steps
+
+**1. Start Minikube**
+
+Start a local Kubernetes cluster using Docker as the driver.
+
+```bash
+minikube start --driver=docker
+```
+
+**2. Check Kubernetes Nodes**
+
+```bash
+kubectl get nodes
+```
+
+**3. Deploy the Application**
+
+Apply the Kubernetes configuration files.
+
+```bash
+kubectl apply -f k8s/
+```
+
+**4. Check Deployments and Pods**
+
+```bash
+kubectl get deployments
+kubectl get pods
+```
+
+**5. Check Kubernetes Services**
+
+```bash
+kubectl get services
+```
+
+**6. Configure Ingress**
+
+NGINX Ingress was used to route requests based on the application URL.
+
+```bash
+kubectl get ingress
+```
+
+The Ingress routes:
+- `/` → Frontend Service
+- `/move` → Backend Service
+
+**7. Access the Application Locally**
+
+Since Minikube was running with the Docker driver on Windows, I used port forwarding to access the Ingress controller.
+
+```bash
+kubectl port-forward -n ingress-nginx svc/ingress-nginx-controller 8080:80
+```
+
+For local testing, the Windows hosts file was configured with:
+
+```text
+127.0.0.1 samidhawani.in
+```
+
+The application was then accessed through:
+
+```text
+http://samidhawani.in:8080/
+```
+
+### Testing Backend API
+
+I tested the Flask backend API through the Ingress route using PowerShell.
+
+```powershell
+$body = '{"board":["X","","","","X","","","","X"]}'
+
+Invoke-RestMethod `
+  -Uri "http://127.0.0.1:8080/move" `
+  -Method POST `
+  -Headers @{Host="samidhawani.in"} `
+  -ContentType "application/json" `
+  -Body $body
+```
+
+The API returned the winner successfully, confirming that the Ingress routing and backend API were working.
+
+### Kubernetes Screenshots
+
+Add your actual project screenshots here:
+
+**1. Kubernetes Pods**
+
+![Kubernetes Pods](screenshots/kubernetes-pods.png)
+
+**2. Kubernetes Services**
+
+![Kubernetes Services](screenshots/kubernetes-services.png)
+
+**3. Ingress Configuration**
+
+![Kubernetes Ingress](screenshots/kubernetes-ingress.png)
+
+**4. Application Running**
+
+![Kubernetes Application](screenshots/kubernetes-ui.png)
+
+
+### Challenges Faced and Troubleshooting
+
+During Kubernetes deployment, I faced an issue where the frontend was accessible but the backend API was returning a 404 error.
+
+I investigated the issue by checking:
+
+- Kubernetes pod status.
+- Frontend and backend Services.
+- Service endpoints.
+- Ingress configuration and routing rules.
+- Host-based routing and local network access.
+
+I used `kubectl port-forward` to access the NGINX Ingress controller locally and tested the backend API using PowerShell.
+
+After configuring the local hostname and using the correct Ingress route, both frontend and backend communication worked successfully.
+
+### What I Learned from Kubernetes Deployment
+
+- Deploying multi-container applications on Kubernetes.
+- Creating and managing Deployments and Services.
+- Understanding Kubernetes networking and service endpoints.
+- Configuring NGINX Ingress for path-based routing.
+- Debugging frontend and backend connectivity issues.
+- Testing REST APIs through Kubernetes Ingress.
+- Running and accessing a local Kubernetes cluster using Minikube and Docker.
 # 👩‍💻 Author
 
 **Samidha Nitin Wani**
