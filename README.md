@@ -315,7 +315,7 @@ Add your actual project screenshots here:
 
 **2. Kubernetes Services**
 
-![Kubernetes Services](screenshots/kubernetes-services.png)
+![Kubernetes Services](screenshots/kubernetes-service.png)
 
 **3. Ingress Configuration**
 
